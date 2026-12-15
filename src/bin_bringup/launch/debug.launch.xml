@@ -1,0 +1,27 @@
+<launch>
+    <!-- Bin file variables -->
+    <let name="bin_urdf_path" value="$(find-pkg-share bin_description)/urdf/bin.urdf.xacro" />
+
+    <!-- Start the robot moveit -->
+    <!-- ros2_kortex/kortex_moveit_config/kinova_gen3_lite_moveit_config/launch/robot.launch.py -->
+    <include file="$(find-pkg-share kinova_gen3_lite_moveit_config)/launch/robot.launch.py">
+        <arg name="robot_ip" value="xxx.xxx.xxx.xxx" />
+        <arg name="use_fake_hardware" value="true" />
+    </include>
+
+    <!-- Add the bin URDF to the tf tree:
+        use namespace to not clobber the main robot's /robot_description and /joint_states -->
+    <node pkg="robot_state_publisher" exec="robot_state_publisher" namespace="bin_ns" output="screen">
+        <param name="robot_description" value="$(command 'xacro $(var bin_urdf_path)')" type="str" />
+    </node>
+
+    <node pkg="tf2_ros" exec="static_transform_publisher" output="screen"
+            args="--x 0.5 --y 0.0 --z 0.0 --yaw 0.0 --pitch 0.0 --roll 0.0 --frame-id world --child-frame-id bin_base_link" />
+
+    <!-- Add bin as a collision object in MoveIt (uses timer to avoid race) -->
+    <node pkg="bin_pick" exec="collision">
+        <param name="urdf_path" value="$(var bin_urdf_path)"/>
+    </node>
+
+</launch>
+

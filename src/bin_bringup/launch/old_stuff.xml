@@ -1,0 +1,9 @@
+  <!-- New dynamic transform publisher for calibrating -->
+    <!-- <node pkg="bin_pick" exec="bin_transform_controller"/> -->
+
+    <!-- Old static_transform_publisher -->
+    <node pkg="tf2_ros" exec="static_transform_publisher" output="screen"
+        args="--x 0.5 --y 0.0 --z 0.0 --yaw 0.0 --pitch 0.0 --roll 0.0 --frame-id base_link --child-frame-id bin_base_link" />
+
+    <!-- Start the joystick command publisher -->
+    <node pkg="joy" exec="joy_node" name="joy_node" />

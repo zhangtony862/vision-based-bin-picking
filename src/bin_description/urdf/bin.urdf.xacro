@@ -1,0 +1,344 @@
+<?xml version="1.0"?>
+<robot name="bin" xmlns:xacro="http://www.ros.org/wiki/xacro">
+    
+    <!-- All linear distances in unit of meters -->
+    <!-- Width is size in base X direction -->
+    <!-- Depth is size in base Y direction -->
+    <!-- Height is size in base Z direction -->
+
+
+    <!-- Base properties: 61 cm by 61cm by 19 mm-->
+    <xacro:property name="base_width" value="0.61"/>
+    <xacro:property name="base_depth" value="0.61"/>
+    <xacro:property name="base_height" value="0.019"/>
+
+    <!-- Short wall properties: 30.5cm by 3.8 cm by 8.9 cm -->
+    <xacro:property name="short_wall_width" value="0.038"/>
+    <xacro:property name="short_wall_depth" value="0.305"/>
+    <xacro:property name="short_wall_height" value="0.089"/>
+    <xacro:property name="d_back_base_to_back_short_wall" value="0.063"/> <!-- back of base to back of both short wall -->
+    <xacro:property name="d_left_base_to_left_short_wall" value="0.115"/> <!-- left of base to left of left short wall -->
+    <xacro:property name="d_right_base_to_right_short_wall" value="0.115"/> <!-- right of base to right of right short wall -->
+
+    <!-- Long wall properties: 38.1 cm by 3.8 cm by 8.9 cm -->
+    <xacro:property name="long_wall_width" value="0.381"/>
+    <xacro:property name="long_wall_depth" value="0.038"/>
+    <xacro:property name="long_wall_height" value="0.089"/>
+    <xacro:property name="d_back_base_to_back_long_wall" value="0.025"/> <!-- back of base to back of back long wall -->
+    <xacro:property name="d_front_base_to_front_long_wall" value="0.202"/> <!-- front of base to front of front long wall -->
+    <xacro:property name="d_left_base_to_left_long_wall" value="0.115"/> <!-- left of base to left of both long wall -->
+
+    <!-- Long wall properties: 38.1 cm by 3.8 cm by 8.9 cm -->
+    <xacro:property name="long_wall_width" value="0.381"/>
+    <xacro:property name="long_wall_depth" value="0.038"/>
+    <xacro:property name="long_wall_height" value="0.089"/>
+    <xacro:property name="d_back_base_to_back_long_wall" value="0.025"/> <!-- back of base to back of back long wall -->
+    <xacro:property name="d_front_base_to_front_long_wall" value="0.202"/> <!-- front of base to front of front long wall -->
+    <xacro:property name="d_left_base_to_left_long_wall" value="0.115"/> <!-- left of base to left of both long wall -->
+
+    <!-- Arm base properties -->
+    <xacro:property name="arm_base_width" value="0.089"/>
+    <xacro:property name="arm_base_depth" value="0.038"/>
+    <xacro:property name="arm_base_height" value="0.913"/>
+    <xacro:property name="d_front_base_to_arm_base" value="0.013"/> <!-- front of base to front of arm base -->
+    <xacro:property name="d_left_base_to_arm_base" value="0.258"/> <!-- left of base to left of arm base -->
+
+    <!-- Arm overhang properties -->
+    <xacro:property name="arm_overhang_width" value="0.089"/>
+    <xacro:property name="arm_overhang_depth" value="0.305"/>
+    <xacro:property name="arm_overhang_height" value="0.038"/>
+    <!-- uses same distance measurement as arm base since its difficult to measure relative to base-->
+
+    <!-- Support properties: rough measurements
+    (bottom and top) (each support is being modeled as a box) -->
+    <xacro:property name="support_width" value="0.089"/>
+    <xacro:property name="support_long_depth" value="0.200"/> 
+    <xacro:property name="support_short_depth" value="0.139"/>
+    <xacro:property name="support_avg_depth" value="${(support_long_depth + support_short_depth) / 2.0}"/>
+    <xacro:property name="support_height" value="0.038"/>
+    <xacro:property name="support_offset" value="${support_avg_depth * sin( pi / 4.0 )}"/> <!-- back of arm base to middle of bottom of support -->
+
+    <!-- Camera block properties 17.9 cm 5.8 cm 4.0 cm: 
+    (box covering the box containing camera mount and camera) -->
+    <xacro:property name="camera_block_width" value="0.179"/>
+    <xacro:property name="camera_block_depth" value="0.058"/>
+    <xacro:property name="camera_block_height" value="0.048"/>
+
+    <!-- Bin base -->
+    <link name="bin_base_link">
+        <visual>
+            <geometry>
+                <box size="${base_width} ${base_depth} ${base_height}"/> 
+            </geometry>
+            <origin xyz="0 0 ${base_height / 2.0}" rpy="0 0 0"/>
+        </visual>
+        <collision>
+            <geometry>
+                <box size="${base_width} ${base_depth} ${base_height}"/> 
+            </geometry>
+            <origin xyz="0 0 ${base_height / 2.0}" rpy="0 0 0"/>
+        </collision>
+    </link>
+
+    <!-- Left short wall -->
+    <link name="left_short_wall_link">
+        <visual>
+            <geometry>
+                <box size="${short_wall_width} ${short_wall_depth} ${short_wall_height}"/> 
+            </geometry>
+            <origin xyz="0 0 ${short_wall_height / 2.0}" rpy="0 0 0"/>
+        </visual>
+        <collision>
+            <geometry>
+                <box size="${short_wall_width} ${short_wall_depth} ${short_wall_height}"/> 
+            </geometry>
+            <origin xyz="0 0 ${short_wall_height / 2.0}" rpy="0 0 0"/>
+        </collision>
+    </link>
+
+    <joint name="base_left_short_wall_joint" type="fixed">
+        <parent link="bin_base_link"/>
+        <child link="left_short_wall_link"/>
+        <origin
+            xyz="
+                ${-(base_width / 2.0) + d_left_base_to_left_short_wall + (short_wall_width / 2.0)}
+                ${-(base_depth / 2.0) + d_back_base_to_back_short_wall + (short_wall_depth / 2.0)}
+                ${base_height}
+            "
+            rpy="0 0 0"
+        />
+    </joint>
+
+     <!-- Right short wall -->
+    <link name="right_short_wall_link">
+        <visual>
+            <geometry>
+                <box size="${short_wall_width} ${short_wall_depth} ${short_wall_height}"/> 
+            </geometry>
+            <origin xyz="0 0 ${short_wall_height / 2.0}" rpy="0 0 0"/>
+        </visual>
+        <collision>
+            <geometry>
+                <box size="${short_wall_width} ${short_wall_depth} ${short_wall_height}"/> 
+            </geometry>
+            <origin xyz="0 0 ${short_wall_height / 2.0}" rpy="0 0 0"/>
+        </collision>
+    </link>
+
+    <joint name="base_right_short_wall_joint" type="fixed">
+        <parent link="bin_base_link"/>
+        <child link="right_short_wall_link"/>
+        <origin
+            xyz="
+                ${(base_width / 2.0) - d_left_base_to_left_short_wall - (short_wall_width / 2.0)}
+                ${-(base_depth / 2.0) + d_back_base_to_back_short_wall + (short_wall_depth / 2.0)}
+                ${base_height}
+            "
+            rpy="0 0 0"
+        />
+    </joint>
+
+    <!-- Back long wall -->
+    <link name="back_long_wall_link">
+        <visual>
+            <geometry>
+                <box size="${long_wall_width} ${long_wall_depth} ${long_wall_height}"/> 
+            </geometry>
+            <origin xyz="0 0 ${long_wall_height / 2.0}" rpy="0 0 0"/>
+        </visual>
+        <collision>
+            <geometry>
+                <box size="${long_wall_width} ${long_wall_depth} ${long_wall_height}"/> 
+            </geometry>
+            <origin xyz="0 0 ${long_wall_height / 2.0}" rpy="0 0 0"/>
+        </collision>
+    </link>
+
+    <joint name="base_back_long_wall_joint" type="fixed">
+        <parent link="bin_base_link"/>
+        <child link="back_long_wall_link"/>
+        <origin
+            xyz="
+                ${-(base_width / 2.0) + d_left_base_to_left_long_wall + (long_wall_width / 2.0)}
+                ${-(base_depth / 2.0) + d_back_base_to_back_long_wall + (long_wall_depth / 2.0)}
+                ${base_height}
+            "
+            rpy="0 0 0"
+        />
+    </joint>
+
+    <!-- Front long wall -->
+    <link name="front_long_wall_link">
+        <visual>
+            <geometry>
+                <box size="${long_wall_width} ${long_wall_depth} ${long_wall_height}"/> 
+            </geometry>
+            <origin xyz="0 0 ${long_wall_height / 2.0}" rpy="0 0 0"/>
+        </visual>
+        <collision>
+            <geometry>
+                <box size="${long_wall_width} ${long_wall_depth} ${long_wall_height}"/> 
+            </geometry>
+            <origin xyz="0 0 ${long_wall_height / 2.0}" rpy="0 0 0"/>
+        </collision>
+    </link>
+
+    <joint name="base_front_long_wall_joint" type="fixed">
+        <parent link="bin_base_link"/>
+        <child link="front_long_wall_link"/>
+        <origin
+            xyz="
+                ${-(base_width / 2.0) + d_left_base_to_left_long_wall + (long_wall_width / 2.0)}
+                ${(base_depth / 2.0) - d_front_base_to_front_long_wall - (long_wall_depth / 2.0)}
+                ${base_height}
+            "
+            rpy="0 0 0"
+        />
+    </joint>
+
+    <!-- Arm base -->
+    <link name="arm_base_link">
+        <visual>
+            <geometry>
+                <box size="${arm_base_width} ${arm_base_depth} ${arm_base_height}"/> 
+            </geometry>
+            <origin xyz="0 0 ${arm_base_height / 2.0}" rpy="0 0 0"/>
+        </visual>
+        <collision>
+            <geometry>
+                <box size="${arm_base_width} ${arm_base_depth} ${arm_base_height}"/> 
+            </geometry>
+            <origin xyz="0 0 ${arm_base_height / 2.0}" rpy="0 0 0"/>
+        </collision>
+    </link>
+
+    <joint name="base_arm_base_joint" type="fixed">
+        <parent link="bin_base_link"/>
+        <child link="arm_base_link"/>
+        <origin
+            xyz="
+                ${-(base_width / 2.0) + d_left_base_to_arm_base + (arm_base_width / 2.0)}
+                ${(base_depth / 2.0) - d_front_base_to_arm_base - (arm_base_depth / 2.0)}
+                ${base_height}
+            "
+            rpy="0 0 0"
+        />
+    </joint>
+
+    <!-- Arm overhang -->
+    <link name="arm_overhang_link">
+        <visual>
+            <geometry>
+                <box size="${arm_overhang_width} ${arm_overhang_depth} ${arm_overhang_height}"/> 
+            </geometry>
+            <origin xyz="0 ${-(arm_overhang_depth / 2.0)} 0" rpy="0 0 0"/>
+        </visual>
+        <collision>
+            <geometry>
+                <box size="${arm_overhang_width} ${arm_overhang_depth} ${arm_overhang_height}"/> 
+            </geometry>
+            <origin xyz="0 ${-(arm_overhang_depth / 2.0)} 0" rpy="0 0 0"/>
+        </collision>
+    </link>
+
+    <joint name="arm_base_arm_overhang_joint" type="fixed">
+        <parent link="arm_base_link"/>
+        <child link="arm_overhang_link"/>
+        <origin
+            xyz="
+                0
+                ${-(arm_base_depth / 2.0)}
+                ${arm_base_height - (arm_overhang_height / 2.0)}
+            "
+            rpy="0 0 0"
+        />
+    </joint>
+
+    <!-- Bottom support -->
+    <link name="bottom_support_link">
+        <visual>
+            <geometry>
+                <box size="${support_width} ${support_avg_depth} ${support_height}"/> 
+            </geometry>
+            <origin xyz="0 ${support_offset / 2.0} ${support_offset / 2.0}" rpy="${pi / 4.0} 0 0"/>
+        </visual>
+        <collision>
+            <geometry>
+                <box size="${support_width} ${support_avg_depth} ${support_height}"/> 
+            </geometry>
+            <origin xyz="0 ${support_offset / 2.0} ${support_offset / 2.0}" rpy="${pi / 4.0} 0 0"/>
+        </collision>
+    </link>
+
+    <joint name="arm_base_bottom_support_joint" type="fixed">
+        <parent link="arm_base_link"/>
+        <child link="bottom_support_link"/>
+        <origin
+            xyz="
+                0
+                ${-support_offset - (arm_base_depth / 2.0)}
+                0
+            "
+            rpy="0 0 0"
+        />
+    </joint>
+
+    <!-- Top support -->
+    <link name="top_support_link">
+        <visual>
+            <geometry>
+                <box size="${support_width} ${support_avg_depth} ${support_height}"/> 
+            </geometry>
+            <origin xyz="0 ${support_offset / 2.0} ${-(support_offset / 2.0)}" rpy="${-(pi / 4.0)} 0 0"/>
+        </visual>
+        <collision>
+            <geometry>
+                <box size="${support_width} ${support_avg_depth} ${support_height}"/> 
+            </geometry>
+            <origin xyz="0 ${support_offset / 2.0} ${-(support_offset / 2.0)}" rpy="${-(pi / 4.0)} 0 0"/>
+        </collision>
+    </link>
+
+    <joint name="arm_overhang_top_support_joint" type="fixed">
+        <parent link="arm_overhang_link"/>
+        <child link="top_support_link"/>
+        <origin
+            xyz="
+                0
+                ${-support_offset}
+                ${-(arm_overhang_height / 2.0)}
+            "
+            rpy="0 0 0"
+        />
+    </joint>
+
+    <!-- Camera block -->
+    <link name="camera_block_link">
+        <visual>
+            <geometry>
+                <box size="${camera_block_width} ${camera_block_depth} ${camera_block_height}"/> 
+            </geometry>
+            <origin xyz="0 ${-(camera_block_depth / 2.0)} ${-(camera_block_height / 2.0)}" rpy="0 0 0"/>
+        </visual>
+        <collision>
+            <geometry>
+                <box size="${camera_block_width} ${camera_block_depth} ${camera_block_height}"/> 
+            </geometry>
+            <origin xyz="0 ${-(camera_block_depth / 2.0)} ${-(camera_block_height / 2.0)}" rpy="0 0 0"/>
+        </collision>
+    </link>
+
+    <joint name="arm_overhang_camera_block_joint" type="fixed">
+        <parent link="arm_overhang_link"/>
+        <child link="camera_block_link"/>
+        <origin
+            xyz="
+                0
+                ${-arm_overhang_depth}
+                ${arm_overhang_height / 2.0}
+            "
+            rpy="0 0 0"
+        />
+    </joint>
+
+</robot>

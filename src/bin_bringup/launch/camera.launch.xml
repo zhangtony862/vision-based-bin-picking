@@ -1,0 +1,4 @@
+<launch>
+    <include file="$(find-pkg-share asus_xtion)/launch/asus_xtion.launch.py" />
+    <include file="$(find-pkg-share asus_xtion_visualization)/launch/rviz2.launch.py" />
+</launch>

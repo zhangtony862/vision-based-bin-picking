@@ -1,0 +1,62 @@
+<launch>
+    <!-- Bin file variables -->
+    <let name="bin_urdf_path" value="$(find-pkg-share bin_description)/urdf/bin.urdf.xacro" />
+
+    <!-- Start the robot moveit -->
+    <!-- ros2_kortex/kortex_moveit_config/kinova_gen3_lite_moveit_config/launch/robot.launch.py -->
+    <!-- Real Robot IP Address: 192.168.1.10 (can use this for the web app too) -->
+    <include file="$(find-pkg-share kinova_gen3_lite_moveit_config)/launch/robot.launch.py">
+        <arg name="robot_ip" value="xxx.xxx.xxx.xxx" />
+        <arg name="use_fake_hardware" value="true" />
+    </include>
+
+    <!-- AI CODE -->
+    <!-- Servo publishes JointTrajectory commands to the active joint_trajectory_controller.
+         On Jazzy, pause/resume with /servo_node/pause_servo (SetBool: true pauses, false resumes). -->
+    <!-- <include file="$(find-pkg-share bin_bringup)/launch/servo.launch.py">
+        <arg name="robot_ip" value="xxx.xxx.xxx.xxx" />
+        <arg name="use_fake_hardware" value="true" />
+    </include> -->
+    <!-- AI CODE -->
+
+    <!-- Add the bin URDF to the tf tree:
+        use namespace to not clobber the main robot's /robot_description and /joint_states -->
+    <node pkg="robot_state_publisher" exec="robot_state_publisher" namespace="bin_ns" output="screen">
+        <param name="robot_description" value="$(command 'xacro $(var bin_urdf_path)')" type="str" />
+    </node>
+
+    <!-- Ol' reliable static_transform_publisher: used to be 0.5 0 0, 0 0 0 -->
+    <node pkg="tf2_ros" exec="static_transform_publisher" output="screen"
+        args="--x 0.2 --y 0.48 --z 0.1 --yaw 0.0 --pitch 0.0 --roll 0.0 --frame-id base_link --child-frame-id bin_base_link" />
+
+    <!-- Add bin as a collision object in MoveIt (uses timer to avoid race) -->
+    <node pkg="bin_pick" exec="collision">
+        <param name="urdf_path" value="$(var bin_urdf_path)"/>
+    </node>
+
+    <!-- Start the camera to publish image topics and camera frames -->
+    <include file="$(find-pkg-share asus_xtion)/launch/asus_xtion.launch.py" />
+
+    <!-- 
+    Publish a static transform from the camera_block_link to the camera_link 
+    arcsin(2/38.5) = 0.0520 (rad)
+    Pitch angle (rad):
+    [ ] pi / 2 = 1.5708
+    [ ] (pi / 2) + 0.0520 = 1.6228
+    [ ] (pi / 2) - 0.0520 = 1.5188
+    [X] (pi / 2) + (0.0520 / 4) = 1.5838 (best so far)
+    -->
+    <node pkg="tf2_ros" exec="static_transform_publisher" name="camera_block_to_camera_link"
+        args="--x 0.0749 --y -0.049 --z -0.022 --roll 0.0 --pitch 1.5838 --yaw -1.5708 --frame-id camera_block_link --child-frame-id camera_link" />
+
+    <!-- Start the pick master:
+    - creates a new terminal for pick commands to be processed from
+    - processes images from camera and tuens them into pick targets
+    - when user issues `pick` command, the next pick target is sent to the arm -->
+    <node pkg="bin_pick" exec="pick_master" name="pick_master" />
+
+    <!-- Start the point inspector -->
+    <node pkg="bin_pick" exec="point_inspector" name="point_inspector" />
+
+</launch>
+
